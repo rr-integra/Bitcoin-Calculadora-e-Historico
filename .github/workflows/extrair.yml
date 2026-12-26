@@ -1,0 +1,24 @@
+name: Extrair pacote (temporário)
+on:
+  push:
+    paths: [".github/workflows/extrair.yml"]
+permissions:
+  contents: write
+jobs:
+  extrair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -q bitcoin-em-reais.zip -d "$RUNNER_TEMP/p"
+          cd "$RUNNER_TEMP/p/bitcoin-em-reais"
+          sha256sum index.html data.json logo-light.png logo.png thumb.png tools/update_data.py
+          cp -r index.html data.json logo-light.png logo.png thumb.png tools "$GITHUB_WORKSPACE/"
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q bitcoin-em-reais.zip
+          git add index.html data.json logo-light.png logo.png thumb.png tools
+          git commit -m "Extrai os arquivos do painel"
+          git push
