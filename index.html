@@ -215,7 +215,9 @@ svg text{font-family:Montserrat,system-ui,sans-serif;font-size:12px;fill:var(--m
 .tile .p{color:#8be078}.tile .n{color:#ffb27a}
 .cmp{margin-top:18px}
 .cmp h3{font-size:17px;margin-bottom:8px}
-.crow{display:grid;grid-template-columns:9.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+#cmp{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;gap:0 12px}
+.crow{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;padding:6px 0;font-size:14px}
+.crow b{text-align:right}
 .crow .tr{height:14px;background:var(--panel);border-radius:7px;overflow:hidden}
 .crow .tr span{display:block;height:100%;border-radius:7px;transition:width .5s ease}
 .crow b{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -261,8 +263,8 @@ details.f summary{cursor:pointer;font-weight:600;color:var(--ink)}
         <details class="f"><summary>Como os números são calculados</summary>
           <p><b>Bitcoin:</b> preço de fechamento diário (00h UTC, 21h de Brasília) na Bitstamp, em dólar, convertido para reais pela PTAX de venda do mesmo dia.</p>
           <p><b>Variação em reais</b> = preço na venda ÷ preço na compra − 1. <b>Em dólar</b>, a mesma conta com o preço em US$; equivale ao desempenho do Bitcoin contra a compra de dólares na mesma data.</p>
-          <p><b>Tesouro Selic:</b> taxa Selic diária acumulada no período (BCB, série 11), valor bruto. <b>Contra o Tesouro</b> = (1 + variação do Bitcoin) ÷ (1 + rendimento do Tesouro) − 1.</p>
-          <p><b>Ganho real</b> = (1 + variação em reais) ÷ (1 + IPCA do período) − 1, com IPCA pro rata dia (BCB, série 433).</p>
+          <p><b>Tesouro Selic:</b> taxa Selic diária acumulada no período (BCB, série 11), valor bruto. <b>Contra o Tesouro</b> = variação do Bitcoin − rendimento do Tesouro, em pontos percentuais (p.p.).</p>
+          <p><b>Ganho real</b> = (1 + variação em reais) ÷ (1 + IPCA do período) − 1, com IPCA pro rata dia (BCB, série 433). É o ganho em poder de compra, por isso não é a simples subtração do IPCA.</p>
           <p>Valores brutos, sem imposto de renda, taxas de corretagem, spread ou custódia.</p>
           <p id="f-est"></p>
         </details>
@@ -292,7 +294,8 @@ details.f summary{cursor:pointer;font-weight:600;color:var(--ink)}
   <div class="wrap">
     <div>
       <div class="fbrand"><img src="logo-light.png" alt="" width="40" height="40"><div><strong>RR INTEGRA – Consultoria Estratégica</strong><span>Responsável: Rafael Pereira</span></div></div>
-      <p>Estudo elaborado pela RR INTEGRA com dados públicos, atualizados automaticamente todas as manhãs. <span id="upd"></span></p>
+      <p>Estudo elaborado pela RR INTEGRA com dados públicos. O histórico é atualizado todas as manhãs e a cotação atual, a cada 2 minutos.</p>
+      <p><span id="upd"></span> <span id="upd-cot"></span></p>
       <div class="contato">
         <a href="mailto:rrintegraconsultoria@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>rrintegraconsultoria@gmail.com</a>
         <a href="https://www.linkedin.com/company/rrintegra/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg>LinkedIn</a>
@@ -300,8 +303,9 @@ details.f summary{cursor:pointer;font-weight:600;color:var(--ink)}
       </div>
     </div>
     <div class="notes" style="columns:1;color:#cfe0f5">
-      <p><b>Fontes:</b> Bitstamp (OHLC diário BTC/USD); Banco Central do Brasil, SGS 1 (PTAX venda), SGS 11 (Selic diária) e SGS 433 (IPCA).</p>
-      <p><b>Método:</b> topos e fundos pelo algoritmo zigzag sobre máximas e mínimas intradiárias, com ordem dentro do dia estimada pela cor do candle. Valores em R$ são conversão pela PTAX, não cotação de corretora brasileira.</p>
+      <p><b>Fontes:</b> Bitstamp (histórico diário BTC/USD); CoinGecko, com a Binance como reserva (cotação atual); Banco Central do Brasil, SGS 1 (PTAX venda), SGS 11 (Selic diária) e SGS 433 (IPCA).</p>
+      <p><b>Método:</b> topos e fundos pelo algoritmo zigzag sobre máximas e mínimas intradiárias, com ordem dentro do dia estimada pela cor do candle. No histórico, os valores em R$ são convertidos pela PTAX e não representam cotação de corretora brasileira. A cotação atual em R$ vem direto da fonte e pode diferir da PTAX.</p>
+      <p><b>Comparações:</b> a diferença para o Tesouro Selic é medida em pontos percentuais. O ganho real desconta o IPCA. Os valores são brutos, sem desconto de impostos e taxas.</p>
     </div>
     <p class="disc">Material de caráter informativo. Não constitui recomendação de compra ou venda de ativos. Rentabilidade passada não garante resultados futuros.</p>
   </div>
@@ -355,7 +359,7 @@ function header(){
     ['Maior movimento em 7 dias',pct(big.v),`${fd(big.i0)} a ${fd(big.i1)}`]
   ];
   $('kpis').innerHTML=k.map(x=>`<div class="kpi"><small>${x[0]}</small><strong class="num">${x[1]}</strong><span class="muted" style="font-size:13px">${x[2]}</span></div>`).join('');
-  $('upd').textContent=`Última atualização: ${new Date(D.meta.gerado).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}.`;
+  $('upd').textContent=`Histórico: ${new Date(D.meta.gerado).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}.`;
 }
 function logTicks(a,b){const t=[];for(let e=Math.floor(Math.log10(a));e<=Math.ceil(Math.log10(b));e++)for(const m of [1,2,5]){const v=m*10**e;if(v>=a&&v<=b)t.push(v)}return t}
 function linTicks(a,b){const s=10**Math.floor(Math.log10((b-a)/4));const step=[1,2,2.5,5,10].map(m=>m*s).find(x=>(b-a)/x<=6);const t=[];for(let v=Math.ceil(a/step)*step;v<=b;v+=step)t.push(v);return t}
@@ -457,23 +461,29 @@ function calc(){
   if(!isFinite(sI)||sI<0||sI>N-1){err.textContent=`Escolha uma data de venda entre ${fd(0)} e ${fd(N-1)}.`;return}
   if(sI<=b){err.textContent='A data da venda precisa ser posterior à data da compra.';return}
   save();
+  /* até 31 dias, duas casas: Selic e IPCA diários somem com uma só */
+  const curto=sI-b<=31,casas=curto?2:1,arr=v=>Math.round(v*100*10**casas)/10**casas/100,pc=v=>pct(arr(v),casas);
+  const estI=!!D.meta.ipca_estimado_desde&&iso(sI)>D.meta.ipca_estimado_desde+'-01';
+  const semUtil=D.s[sI]===D.s[b];
   const rb=D.c[sI]/D.c[b]-1,ru=D.cu[sI]/D.cu[b]-1,rfx=D.fx[sI]/D.fx[b]-1,rts=D.s[sI]/D.s[b]-1,rip=D.i[sI]/D.i[b]-1;
-  const vsT=(1+rb)/(1+rts)-1,real=(1+rb)/(1+rip)-1,fin=V*(1+rb),btc=V/D.c[b];
+  const vsT=arr(rb)-arr(rts),cent=x=>Math.round(x*100)/100,difT=cent(V*(1+rb))-cent(V*(1+rts)),difI=cent(V*(1+rb))-cent(V*(1+rip)),real=(1+rb)/(1+rip)-1,fin=V*(1+rb),btc=V/D.c[b];
   $('r-lbl').textContent=`Valor na venda em ${fd(sI)}`;
   $('r-big').textContent=BRL(fin);
   $('r-line').innerHTML=`${BRL(V)} em ${fd(b)} compravam <b>${nf(6).format(btc)} BTC</b> a ${BRL(D.c[b])} cada · ${n2.format(1+rb)}× o valor`;
-  const t=(id,v,s)=>{$(id).textContent=pct(v);$(id).className=v>=0?'p':'n';$(id+'-s').textContent=s};
+  const lado=v=>`${BRL(Math.abs(v)).replace(' ','\u00a0')} ${v>=0?'a mais':'a menos'}`;
+  const pp=v=>pc(v).replace('%',' p.p.');
+  const t=(id,v,s,f=pc)=>{$(id).textContent=f(v);$(id).className=v>=0?'p':'n';$(id+'-s').textContent=s};
   t('k-brl',rb,`${BRL(D.c[b])} → ${BRL(D.c[sI])}`);
-  t('k-usd',ru,`dólar no período: ${pct(rfx)}`);
-  t('k-ts',vsT,`Tesouro Selic rendeu ${pct(rts)}`);
-  t('k-real',real,`IPCA do período: ${pct(rip)}`);
-  const alts=[['Bitcoin',fin,'var(--blue)'],['Tesouro Selic',V*(1+rts),'#00a6b6'],['Dólar',V*(1+rfx),'#6b7280'],['Só a inflação (IPCA)',V*(1+rip),'#f97316']];
+  t('k-usd',ru,`dólar no período: ${pc(rfx)}`);
+  t('k-ts',vsT,`Tesouro Selic rendeu ${pc(rts)}${semUtil?' (sem dia útil no período)':''} · Bitcoin: ${lado(difT)}`,pp);
+  t('k-real',real,`IPCA do período: ${pc(rip)}${estI&&curto?' (com estimativa)':''} · Bitcoin: ${lado(difI)} que o valor corrigido`);
+  const alts=[['Bitcoin',fin,'var(--blue)'],['Tesouro Selic',V*(1+rts),'#00a6b6'],['Dólar',V*(1+rfx),'#6b7280'],['IPCA',V*(1+rip),'#f97316']];
   const mx=Math.max(...alts.map(a=>a[1]));
-  $('cmp').innerHTML=alts.map(a=>`<div class="crow"><span>${a[0]}</span><div class="tr"><span style="width:${Math.max(1.5,a[1]/mx*100)}%;background:${a[2]}"></span></div><b>${BRL(a[1])}</b></div>`).join('');
+  $('cmp').innerHTML=alts.map(a=>`<div class="crow"><span>${a[0]}</span><div class="tr"><span style="width:${a[1]/mx*100}%;background:${a[2]}"></span></div><b>${BRL(a[1])}</b></div>`).join('');
   const verbo=rb>=0?'valeriam':'valeriam apenas';
-  lastSummary=`${BRL(V)} aplicados em Bitcoin em ${fd(b)} ${verbo} ${BRL(fin)} em ${fd(sI)}, variação de ${pct(rb)} em reais. Medida em dólar, a variação foi de ${pct(ru)}; o próprio dólar ${rfx>=0?'subiu':'caiu'} ${pct(Math.abs(rfx)).replace('+','')} no intervalo. O Tesouro Selic levaria o mesmo valor a ${BRL(V*(1+rts))} (${pct(rts)}), e a inflação medida pelo IPCA somou ${pct(Math.abs(rip)).replace('+','')}${rip<0?' negativos':''}. Descontada a inflação, o resultado real foi de ${pct(real)}. Na comparação direta, o Bitcoin ficou ${pct(Math.abs(vsT)).replace('+','')} ${vsT>=0?'acima':'abaixo'} do Tesouro Selic.`;
+  lastSummary=`${BRL(V)} aplicados em Bitcoin em ${fd(b)} ${verbo} ${BRL(fin)} em ${fd(sI)}, variação de ${pc(rb)} em reais. Medida em dólar, a variação foi de ${pc(ru)}; o próprio dólar ${rfx>=0?'subiu':'caiu'} ${pc(Math.abs(rfx)).replace('+','')} no intervalo. O Tesouro Selic levaria o mesmo valor a ${BRL(V*(1+rts))} (${pc(rts)}), e a inflação medida pelo IPCA somou ${pc(Math.abs(rip)).replace('+','')}${rip<0?' negativos':''}. Descontada a inflação, o resultado real foi de ${pc(real)}. O Bitcoin terminou com ${lado(difT)} que o Tesouro Selic, diferença de ${pp(Math.abs(vsT)).replace('+','')}`;
   $('resumo').textContent=lastSummary;$('copied').textContent='';
-  const ests=[];if(D.meta.ipca_estimado_desde&&iso(sI)>=D.meta.ipca_estimado_desde)ests.push(`IPCA a partir de ${D.meta.ipca_estimado_desde.split('-').reverse().join('/')} estimado pela última variação divulgada (${D.meta.ipca_ultimo.split('-').reverse().join('/')})`);
+  const ests=[];if(D.meta.ipca_estimado_desde&&iso(sI)>D.meta.ipca_estimado_desde+'-01')ests.push(`IPCA a partir de ${D.meta.ipca_estimado_desde.split('-').reverse().join('/')} estimado pela última variação divulgada (${D.meta.ipca_ultimo.split('-').reverse().join('/')})`);
   if(D.meta.selic_estimada_desde&&iso(sI)>D.meta.selic_estimada_desde)ests.push('Selic dos últimos dias estimada pela última taxa divulgada');
   $('f-est').textContent=ests.length?ests.join('. ')+'.':'';
 }
@@ -505,6 +515,6 @@ function presets(){
 })();
 }
 </script>
-   <script src="cotacao.js"></script>
+<script src="cotacao.js"></script>
 </body>
 </html>
