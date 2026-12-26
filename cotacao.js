@@ -42,6 +42,8 @@
       const sinal = q.v > 0 ? '+' : q.v < 0 ? '−' : '';
       box.innerHTML = `<small>Cotação atual</small><strong class="num">R$ ${f(q.brl, 2)}</strong><span class="num">US$ ${f(q.usd, 2)}</span><span class="${q.v < 0 ? 'down' : 'up'}"><b>${sinal}${f(Math.abs(q.v), 2)}%</b> em 24 h</span><span class="muted">${hora} · atualiza a cada 2 minutos · <a href="${q.link}" rel="noopener">${q.nome}</a></span>`;
       box.hidden = false;
+       const rodape = document.getElementById('upd-cot');
+       if (rodape) rodape.textContent = `Cotação: ${new Date(q.t).toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'})}.`;
     } catch (e) { /* sem rede: mantém a última cotação, com o horário dela */ }
     finally { ocupado = false; }
   }
